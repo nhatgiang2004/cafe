@@ -187,7 +187,7 @@ window.addEventListener('load', function () {
     hoaDon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>'
   };
   const KHO = 'goimon_' + B;
-  const PHIEN_BAN_TRANG = '2026.12.13-44';
+  const PHIEN_BAN_TRANG = '2026.12.13-45';
 
   let toastT;
   function toast(m, loai) { const t = $('#toast'); t.textContent = m; t.className = 'hien ' + (loai || ''); clearTimeout(toastT); toastT = setTimeout(() => { t.className = ''; }, loai === 'loi' ? 5000 : 3000); }
@@ -229,8 +229,8 @@ window.addEventListener('load', function () {
   function luuYC() { try { localStorage.setItem(KHO, JSON.stringify({ngay: homNay(), ds: S.yc.filter(y => !/^tam/.test(y.MA_YEU_CAU)).slice(-20)})); } catch (e) {} }
 
   /* ---------- Hiển thị ---------- */
-  function loiMan(m, kyThuat) {
-    $('#app').innerHTML = `<div class="loi-man"><div class="bieu">☕</div><h2>Không mở được thực đơn</h2><p>${esc(m)}</p>
+  function loiMan(m, kyThuat, tieuDe) {
+    $('#app').innerHTML = `<div class="loi-man"><div class="bieu">☕</div><h2>${esc(tieuDe || 'Không mở được thực đơn')}</h2><p>${esc(m)}</p>
       <button class="btn chinh" onclick="location.reload()">Thử lại</button>${goiYKyThuat(kyThuat)}</div>`;
     $('#thanh') && $('#thanh').remove();
   }
@@ -558,7 +558,8 @@ window.addEventListener('load', function () {
 
   /* ---------- Khởi động ---------- */
   (async function () {
-    if (!B || !K) { loiMan('Hãy quét mã QR dán trên bàn để gọi món.'); return; }
+    /* Mở link trang không kèm mã bàn (ví dụ gõ thẳng địa chỉ trang): đây là trang dành cho khách quét mã QR trên bàn */
+    if (!B || !K) { loiMan('Trang này dành cho khách tại quán: hãy quét mã QR dán trên bàn để xem thực đơn và gọi món. (Nhân viên quán dùng link ứng dụng quản lý trên Apps Script.)', 0, 'Gọi món tại bàn'); return; }
     try {
       const cham = setTimeout(() => { const c = $('#cho-chu'); if (c) c.textContent = 'Đang kết nối máy chủ của quán… (lần đầu có thể mất vài giây)'; }, 4000);
       try { S.dm = await goi({api: 'menu'}); } finally { clearTimeout(cham); }

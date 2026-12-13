@@ -758,13 +758,13 @@ main{padding:18px;max-width:1400px;margin:0 auto}
     <div class="loi-text" id="l-loi" role="alert"></div>
     <button class="btn primary lon full" type="submit" id="l-btn">Đăng nhập</button>
     <p class="ghi-chu-nho">Quên mật khẩu? Liên hệ quản lý hoặc chủ quán để đặt lại.</p>
-    <p class="phien-ban" id="l-pb">Phiên bản 2026.12.13-44</p>
+    <p class="phien-ban" id="l-pb">Phiên bản 2026.12.13-45</p>
   </form>
 </div>
 <script>
 /* Chạy độc lập với phần mã chính: nút hiện/ẩn mật khẩu + báo lỗi nếu trình duyệt không chạy được ứng dụng */
 var CAU_HINH = '__CAU_HINH__'; if (typeof CAU_HINH === 'string') CAU_HINH = null; /* máy chủ thay chuỗi đánh dấu bằng thông tin quán */
-var PHIEN_BAN_GIAO_DIEN = '2026.12.13-44';
+var PHIEN_BAN_GIAO_DIEN = '2026.12.13-45';
 var ICON_MAT_MO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 var ICON_MAT_DONG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
 /** Ảnh nền màn hình đăng nhập: tải xong mới hiện (link hỏng thì giữ nền thường) */
@@ -1698,6 +1698,7 @@ function kiemPhienBanMoi(tong){
   const sv = tong.pb, gd = PHIEN_BAN_GIAO_DIEN;
   if (sv !== gd && soSanhPB(sv, gd) > 0) datPB('may', 'moi', `Đã có phiên bản mới <b>${esc(sv)}</b> – máy này đang chạy ${esc(gd)}. Bấm <b>Tải lại</b> để dùng bản mới.`, 'moi' + sv);
   else if (sv !== gd) datPB('may', 'lech', `Máy chủ đang chạy bản ${esc(sv)}, cũ hơn giao diện ${esc(gd)}: hãy dán đủ các file rồi triển khai <b>Phiên bản mới</b>.`, 'cu' + sv);
+  else if ('qt' in tong && tong.qt !== sv) datPB('may', 'lech', `File QuanTri.gs (${esc(tong.qt || 'bản cũ')}) chưa cùng phiên bản với Code.gs (${esc(sv)}): hãy dán đè <b>QuanTri.gs</b> rồi triển khai <b>Phiên bản mới</b>. Các mục mới trong Quản trị chưa dùng được.`, 'qt' + tong.qt + sv);
   else if (tong.gm && tong.gm !== sv) datPB('may', 'lech', `File GoiMon.gs (${esc(tong.gm)}) và Code.gs (${esc(sv)}) không cùng phiên bản: hãy dán đè cả hai file rồi triển khai <b>Phiên bản mới</b>.`, 'gm' + tong.gm + sv);
   else datPB('may', '');
 }
@@ -2867,7 +2868,11 @@ function qtHtmlQuan(){
         <p class="muted" style="margin:8px 0 0">Có thể sao chép ảnh rồi nhấn Ctrl + V khi đang ở trang này.</p>
         <input type="file" id="ach-file" accept="${'image/' + '*'}" hidden></div></div>`;
   return `<form class="card" id="f-quan" novalidate>${nhom.map(([ten, ks], gi) => (gi === 1 ? anhCH + nganHang : '') + `<h3>${ten}</h3><div class="form-grid">${ks.map(k => {
-      const x = lay(k); if (!x) return '';
+      const x = lay(k);
+      if (!x && k === 'NEN_DANG_NHAP') return `<div class="field full"><span>Ảnh nền màn hình đăng nhập (máy tính) – mỗi dòng một ảnh, mỗi tuần hiện một ảnh</span>
+        <textarea class="input" rows="3" disabled placeholder="Chưa dùng được"></textarea>
+        <p class="muted" style="color:var(--do);margin:6px 0 0">⚠ File <b>QuanTri.gs</b> trên Apps Script còn bản cũ nên chưa có mục này. Hãy dán đè <b>QuanTri.gs</b> bản ${esc(PHIEN_BAN_GIAO_DIEN)} → Lưu → <b>Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới</b>, rồi tải lại trang.</p></div>`;
+      if (!x) return '';
       if (k === 'GOI_MON_KHACH') return `<label class="field"><span>${esc(x.TEN_TRUONG)}</span><select class="input" name="GOI_MON_KHACH">
         ${['Nhân viên xác nhận', 'Gửi thẳng quầy pha chế', 'Tắt'].map(o => `<option ${o === (x.NOI_DUNG || 'Nhân viên xác nhận') ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`;
       if (k === 'LINK_GOI_MON') return `<label class="field"><span>${esc(x.TEN_TRUONG)}</span><input class="input" name="LINK_GOI_MON" value="${esc(x.NOI_DUNG)}" placeholder="VD: ten-ban.github.io/goi-mon"></label>
@@ -3774,6 +3779,9 @@ setInterval(() => {
     } else if (q && q.PHIEN_BAN && 'GM' in q && q.GM !== PHIEN_BAN_GIAO_DIEN) {
       $('#l-pb').classList.add('lech');
       $('#l-pb').textContent = `File GoiMon.gs trên Apps Script chưa phải bản mới (${q.GM || 'không có'} ≠ ${PHIEN_BAN_GIAO_DIEN}): hãy dán đè GoiMon.gs rồi triển khai Phiên bản mới. Trạng thái đơn của khách sẽ không cập nhật cho tới khi sửa.`;
+    } else if (q && q.PHIEN_BAN && 'QT' in q && q.QT !== PHIEN_BAN_GIAO_DIEN) {
+      $('#l-pb').classList.add('lech');
+      $('#l-pb').textContent = `File QuanTri.gs trên Apps Script chưa phải bản mới (${q.QT || 'không có'} ≠ ${PHIEN_BAN_GIAO_DIEN}): hãy dán đè QuanTri.gs rồi triển khai Phiên bản mới. Các mục mới trong Quản trị (ví dụ ảnh nền theo tuần) chưa dùng được cho tới khi sửa.`;
     }
   };
   if (CAU_HINH) kiemPhienBan(CAU_HINH);
