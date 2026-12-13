@@ -55,10 +55,14 @@ h3{font-size:16px;margin:0}
   #login.co-nen .login-box{background:rgba(255,255,255,.93);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 18px 50px rgba(0,0,0,.35)}
 }
 /* Thanh báo phiên bản mới / phiên bản lệch */
-.nen-xem{display:flex;align-items:center;gap:12px;margin:-4px 0 12px}
-.nen-xem img{width:200px;height:112px;object-fit:cover;border-radius:10px;border:1px solid var(--vien);background:var(--kem-dam)}
-.nen-xem[data-loi="1"] img{opacity:.3}
-.nen-xem[data-loi="1"] .muted::before{content:"⚠ Không tải được ảnh từ link này. ";color:var(--do);font-weight:600}
+.nen-ds{display:flex;flex-wrap:wrap;gap:12px;margin:-4px 0 12px;align-items:flex-start}
+.nen-ds figure{margin:0;width:180px;border-radius:12px;padding:6px;border:2px solid transparent}
+.nen-ds figure.nay{border-color:var(--xanh);background:var(--xanh-nhat)}
+.nen-ds img{width:100%;height:100px;object-fit:cover;border-radius:8px;border:1px solid var(--vien);background:var(--kem-dam);display:block}
+.nen-ds figcaption{font-size:12.5px;margin-top:5px;line-height:1.35}
+.nen-ds figure[data-loi="1"] img{opacity:.3}
+.nen-ds figure[data-loi="1"] figcaption::after{content:" ⚠ Không tải được ảnh";color:var(--do);font-weight:600}
+.nen-ds p{flex-basis:100%;margin:0}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #pb-bao{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;flex-direction:column;gap:1px}
 #pb-bao .pb-dong{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;font-size:14px;color:#fff;background:#1F6FB2;box-shadow:0 2px 10px rgba(0,0,0,.2)}
@@ -754,18 +758,25 @@ main{padding:18px;max-width:1400px;margin:0 auto}
     <div class="loi-text" id="l-loi" role="alert"></div>
     <button class="btn primary lon full" type="submit" id="l-btn">Đăng nhập</button>
     <p class="ghi-chu-nho">Quên mật khẩu? Liên hệ quản lý hoặc chủ quán để đặt lại.</p>
-    <p class="phien-ban" id="l-pb">Phiên bản 2026.12.12-43</p>
+    <p class="phien-ban" id="l-pb">Phiên bản 2026.12.13-44</p>
   </form>
 </div>
 <script>
 /* Chạy độc lập với phần mã chính: nút hiện/ẩn mật khẩu + báo lỗi nếu trình duyệt không chạy được ứng dụng */
 var CAU_HINH = '__CAU_HINH__'; if (typeof CAU_HINH === 'string') CAU_HINH = null; /* máy chủ thay chuỗi đánh dấu bằng thông tin quán */
-var PHIEN_BAN_GIAO_DIEN = '2026.12.12-43';
+var PHIEN_BAN_GIAO_DIEN = '2026.12.13-44';
 var ICON_MAT_MO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 var ICON_MAT_DONG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
 /** Ảnh nền màn hình đăng nhập: tải xong mới hiện (link hỏng thì giữ nền thường) */
-function datNenDangNhap(link){
+/** Ảnh nền theo tuần: danh sách link (mỗi dòng một ảnh) → ảnh của tuần hiện tại (tuần bắt đầu thứ Hai, giờ Việt Nam) */
+function tuanHienTai(){ var ngay = Math.floor((Date.now() + 7 * 3600e3) / 864e5); return Math.floor((ngay + 3) / 7); }
+function dsNen(s){ return String(s || '').split(/[\r\n]+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+/** Thứ tự ảnh tuần này: tính từ tuần lưu danh sách (ảnh 1 hiện ngay tuần lưu), chưa có thì tính từ mốc cố định */
+function chiSoNen(n, tuanDau){ var d = tuanHienTai() - (Number(tuanDau) || 0); return ((d % n) + n) % n; }
+function nenTuanNay(s, tuanDau){ var ds = dsNen(s); return ds.length ? ds[chiSoNen(ds.length, tuanDau)] : ''; }
+function datNenDangNhap(dsLink, tuanDau){
   var o = document.getElementById('login'); if (!o) return;
+  var link = nenTuanNay(dsLink, tuanDau);
   if (!link) { o.classList.remove('co-nen'); return; }
   if (window.innerWidth <= 900 || o.getAttribute('data-nen') === link) return;
   o.setAttribute('data-nen', link);
@@ -792,7 +803,7 @@ window.addEventListener('error', function (e) {
   if (!q) return;
   if (q.TEN_QUAN) { document.getElementById('l-ten').textContent = q.TEN_QUAN; document.title = q.TEN_QUAN; }
   if (q.SLOGAN) document.getElementById('l-sub').textContent = q.SLOGAN;
-  datNenDangNhap(q.NEN);
+  datNenDangNhap(q.NEN, q.NEN_TU);
   if (q.LOGO) {
     var img = document.createElement('img'); img.alt = ''; img.src = q.LOGO;
     img.onerror = function () { document.getElementById('l-logo').textContent = '☕'; };
@@ -1050,8 +1061,8 @@ function veDangNhap(){
 
 function apThongTinCongKhai(q){
   if (!q) return;
-  ghiLS('cafe_quan', JSON.stringify({TEN_QUAN: q.TEN_QUAN || '', SLOGAN: q.SLOGAN || '', LOGO: q.LOGO || '', NEN: q.NEN || q.NEN_DANG_NHAP || ''}));
-  datNenDangNhap(q.NEN || q.NEN_DANG_NHAP || '');
+  ghiLS('cafe_quan', JSON.stringify({TEN_QUAN: q.TEN_QUAN || '', SLOGAN: q.SLOGAN || '', LOGO: q.LOGO || '', NEN: q.NEN || q.NEN_DANG_NHAP || '', NEN_TU: q.NEN_TU || q.NEN_TUAN_DAU || ''}));
+  datNenDangNhap(q.NEN || q.NEN_DANG_NHAP || '', q.NEN_TU || q.NEN_TUAN_DAU || '');
   if (q.TEN_QUAN) { $('#l-ten').textContent = q.TEN_QUAN; document.title = q.TEN_QUAN; }
   if (q.SLOGAN) $('#l-sub').textContent = q.SLOGAN;
   if (q.LOGO) $('#l-logo').innerHTML = `<img src="${esc(q.LOGO)}" alt="" onerror="this.parentNode.textContent='☕'">`;
@@ -2774,10 +2785,21 @@ function ganFormQuan(){
     try { S.anhCH.moi = await xuLyAnh(tep, 1600); S.anhCH.link = ''; veXem(); toast('Đã dán ảnh cửa hàng – bấm "Lưu thông tin quán" để lưu.', 'ok'); } catch (err) { toast(loiGon(err), 'loi'); }
   });
   const nenL = $('#nen-link');
-  if (nenL) nenL.addEventListener('input', () => {
-    const v = nenL.value.trim(); $('#nen-xem').hidden = !v;
-    if (v && !/^data:/i.test(v)) $('#nen-anh').src = linkAnhXem(v).replace(/^https:[/][/]drive[.]google[.]com[/](?:file[/]d[/]|open[?]id=)([\w-]{20,}).*$/, 'https:' + '\/\/lh3.googleusercontent.com/d/$1');
-  });
+  /* Xem trước lịch ảnh nền: ảnh nào hiện tuần này, tuần sau… (tuần bắt đầu thứ Hai) */
+  const veNen = () => {
+    const ds = dsNen(nenL.value).slice(0, 12), o = $('#nen-xem');
+    if (!ds.length) { o.innerHTML = '<span class="muted">Chưa có ảnh nền: màn hình đăng nhập dùng nền thường.</span>'; return; }
+    const tuan = tuanHienTai(), dauLuu = (S.qt.dl.thongTinQuan.find(x => x.KHOA === 'NEN_TUAN_DAU') || {}).NOI_DUNG;
+    const goc = (S.qt.dl.thongTinQuan.find(x => x.KHOA === 'NEN_DANG_NHAP') || {}).NOI_DUNG || '';
+    const i0 = chiSoNen(ds.length, dsNen(goc).join('\n') === ds.join('\n') ? dauLuu : tuan);
+    const thuHai = k => { const d = new Date((tuan * 7 - 3 + k * 7) * 864e5); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
+    o.innerHTML = ds.map((l, i) => { const k = (i - i0 + ds.length) % ds.length;
+      const src = /^data:/i.test(l) ? l : linkAnhXem(l).replace(/^https:[/][/]drive[.]google[.]com[/](?:file[/]d[/]|open[?]id=)([\w-]{20,}).*$/, 'https:' + '\/\/lh3.googleusercontent.com/d/$1');
+      return `<figure class="${k === 0 ? 'nay' : ''}"><img src="${esc(src)}" alt="" onerror="this.parentNode.dataset.loi=1" onload="this.parentNode.dataset.loi=''">
+        <figcaption><b>Ảnh ${i + 1}</b> · ${k === 0 ? 'Tuần này' : k === 1 ? 'Tuần sau' : 'Sau ' + k + ' tuần'}<br><small>từ thứ Hai ${thuHai(k)}</small></figcaption></figure>`; }).join('') +
+      `<p class="muted">${dsNen(goc).join('\n') !== ds.join('\n') ? 'Sau khi lưu, ảnh 1 hiện từ tuần này. ' : ''}${ds.length === 1 ? 'Chỉ có 1 ảnh nên tuần nào cũng hiện ảnh này. Thêm dòng để đổi ảnh theo tuần.' : 'Lặp lại sau mỗi ' + ds.length + ' tuần. Nên dùng ảnh ngang, rộng từ 1600px.'}</p>`;
+  };
+  if (nenL) { nenL.addEventListener('input', veNen); veNen(); }
   const layBin = () => { const c = $('#nh-chon').value; return c === '__KHAC' ? $('#nh-bin').value.trim() : c; };
   const xem = () => {
     const bin = layBin(), stk = $('#nh-stk').value.replace(/\s/g, '');
@@ -2850,10 +2872,9 @@ function qtHtmlQuan(){
         ${['Nhân viên xác nhận', 'Gửi thẳng quầy pha chế', 'Tắt'].map(o => `<option ${o === (x.NOI_DUNG || 'Nhân viên xác nhận') ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`;
       if (k === 'LINK_GOI_MON') return `<label class="field"><span>${esc(x.TEN_TRUONG)}</span><input class="input" name="LINK_GOI_MON" value="${esc(x.NOI_DUNG)}" placeholder="VD: ten-ban.github.io/goi-mon"></label>
         <p class="muted full" style="margin:-4px 0 12px">Trang của khách đặt trên GitHub Pages (thư mục <b>goi-mon</b>, xem hướng dẫn mục 5f), không chạy trên Apps Script. Sau khi lưu, vào <b>Bàn &amp; khu vực → 🔳 Mã QR gọi món</b> để in mã dán lên bàn.</p>`;
-      if (k === 'NEN_DANG_NHAP') return `<label class="field full"><span>Ảnh nền màn hình đăng nhập (dán link ảnh – hiện trên máy tính)</span>
-        <input class="input" name="NEN_DANG_NHAP" id="nen-link" value="${esc(x.NOI_DUNG)}" placeholder="VD: link ảnh .jpg trên mạng, hoặc link chia sẻ Google Drive (chế độ Bất kỳ ai có link)"></label>
-        <div class="full nen-xem" id="nen-xem" ${x.NOI_DUNG ? '' : 'hidden'}><img id="nen-anh" src="${esc(linkAnhXem(x.NOI_DUNG))}" alt="" onerror="this.parentNode.dataset.loi=1" onload="this.parentNode.dataset.loi=''">
-          <span class="muted">Xem trước. Nên dùng ảnh ngang, rộng từ 1600px. Xóa trống ô này để bỏ ảnh nền.</span></div>`;
+      if (k === 'NEN_DANG_NHAP') return `<label class="field full"><span>Ảnh nền màn hình đăng nhập (máy tính) – <b>mỗi dòng một ảnh, mỗi tuần hiện một ảnh</b> theo thứ tự, hết danh sách thì quay lại ảnh đầu</span>
+        <textarea class="input" name="NEN_DANG_NHAP" id="nen-link" rows="4" placeholder="Dán mỗi dòng một link ảnh (link ảnh .jpg trên mạng, hoặc link chia sẻ Google Drive ở chế độ Bất kỳ ai có link). Tối đa 12 ảnh.">${esc(x.NOI_DUNG)}</textarea></label>
+        <div class="full nen-ds" id="nen-xem"></div>`;
       return `<label class="field ${k === 'LOGO' || k === 'LOI_CHAO_HOA_DON' ? 'full' : ''}"><span>${esc(k === 'LOGO' ? 'Link ảnh logo (dán link ảnh trên mạng)' : x.TEN_TRUONG)}${k === 'TEN_QUAN' ? ' *' : ''}</span>
         <input class="input" name="${k}" value="${esc(x.NOI_DUNG)}" ${k === 'TEN_QUAN' ? 'required' : ''}></label>`;
     }).join('')}</div>`).join('')}
