@@ -758,13 +758,13 @@ main{padding:18px;max-width:1400px;margin:0 auto}
     <div class="loi-text" id="l-loi" role="alert"></div>
     <button class="btn primary lon full" type="submit" id="l-btn">Đăng nhập</button>
     <p class="ghi-chu-nho">Quên mật khẩu? Liên hệ quản lý hoặc chủ quán để đặt lại.</p>
-    <p class="phien-ban" id="l-pb">Phiên bản 2026.12.13-45</p>
+    <p class="phien-ban" id="l-pb">Phiên bản 2026.12.13-46</p>
   </form>
 </div>
 <script>
 /* Chạy độc lập với phần mã chính: nút hiện/ẩn mật khẩu + báo lỗi nếu trình duyệt không chạy được ứng dụng */
 var CAU_HINH = '__CAU_HINH__'; if (typeof CAU_HINH === 'string') CAU_HINH = null; /* máy chủ thay chuỗi đánh dấu bằng thông tin quán */
-var PHIEN_BAN_GIAO_DIEN = '2026.12.13-45';
+var PHIEN_BAN_GIAO_DIEN = '2026.12.13-46';
 var ICON_MAT_MO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 var ICON_MAT_DONG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
 /** Ảnh nền màn hình đăng nhập: tải xong mới hiện (link hỏng thì giữ nền thường) */
@@ -1702,7 +1702,7 @@ function kiemPhienBanMoi(tong){
   else if (tong.gm && tong.gm !== sv) datPB('may', 'lech', `File GoiMon.gs (${esc(tong.gm)}) và Code.gs (${esc(sv)}) không cùng phiên bản: hãy dán đè cả hai file rồi triển khai <b>Phiên bản mới</b>.`, 'gm' + tong.gm + sv);
   else datPB('may', '');
 }
-/** Chủ quán / quản lý: trang gọi món của khách trên GitHub Pages có đúng phiên bản không (đọc file phien-ban.json cạnh index.html) */
+/** Chủ quán / quản lý: trang gọi món của khách trên GitHub Pages có đúng phiên bản không (đọc file phien-ban.json cạnh goimon.html) */
 async function kiemTrangKhach(){
   if (!S.phien || ![VT.CHU_QUAN, VT.QUAN_LY].includes(S.phien.VAI_TRO)) return;
   const q = (S.dm && S.dm.thongTinQuan) || {};
@@ -1718,7 +1718,7 @@ async function kiemTrangKhach(){
   if (!j) return;
   const v = String(j.phienBan || '');
   if (v && soSanhPB(v, PHIEN_BAN_GIAO_DIEN) >= 0) { datPB('github', ''); return; }
-  datPB('github', 'lech', `Trang gọi món của khách trên GitHub ${v ? 'đang là bản <b>' + esc(v) + '</b>' : 'chưa có bản mới'}, chưa phải ${esc(PHIEN_BAN_GIAO_DIEN)}: hãy cập nhật file <b>index.html</b> (và <b>phien-ban.json</b>) trên GitHub.`, 'gh' + v);
+  datPB('github', 'lech', `Trang gọi món của khách trên GitHub ${v ? 'đang là bản <b>' + esc(v) + '</b>' : 'chưa có bản mới'}, chưa phải ${esc(PHIEN_BAN_GIAO_DIEN)}: hãy cập nhật file <b>goimon.html</b> (và <b>phien-ban.json</b>) trên GitHub.`, 'gh' + v);
 }
 
 /** Cảnh báo: yêu cầu của khách chưa ai xử lý sau 3 phút; khách đã trả tiền tại quầy mà 10 phút chưa có bàn */
@@ -2875,7 +2875,7 @@ function qtHtmlQuan(){
       if (!x) return '';
       if (k === 'GOI_MON_KHACH') return `<label class="field"><span>${esc(x.TEN_TRUONG)}</span><select class="input" name="GOI_MON_KHACH">
         ${['Nhân viên xác nhận', 'Gửi thẳng quầy pha chế', 'Tắt'].map(o => `<option ${o === (x.NOI_DUNG || 'Nhân viên xác nhận') ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`;
-      if (k === 'LINK_GOI_MON') return `<label class="field"><span>${esc(x.TEN_TRUONG)}</span><input class="input" name="LINK_GOI_MON" value="${esc(x.NOI_DUNG)}" placeholder="VD: ten-ban.github.io/goi-mon"></label>
+      if (k === 'LINK_GOI_MON') return `<label class="field"><span>${esc(x.TEN_TRUONG)}</span><input class="input" name="LINK_GOI_MON" value="${esc(x.NOI_DUNG)}" placeholder="VD: ten-ban.github.io/cafe/goimon.html"></label>
         <p class="muted full" style="margin:-4px 0 12px">Trang của khách đặt trên GitHub Pages (thư mục <b>goi-mon</b>, xem hướng dẫn mục 5f), không chạy trên Apps Script. Sau khi lưu, vào <b>Bàn &amp; khu vực → 🔳 Mã QR gọi món</b> để in mã dán lên bàn.</p>`;
       if (k === 'NEN_DANG_NHAP') return `<label class="field full"><span>Ảnh nền màn hình đăng nhập (máy tính) – <b>mỗi dòng một ảnh, mỗi tuần hiện một ảnh</b> theo thứ tự, hết danh sách thì quay lại ảnh đầu</span>
         <textarea class="input" name="NEN_DANG_NHAP" id="nen-link" rows="4" placeholder="Dán mỗi dòng một link ảnh (link ảnh .jpg trên mạng, hoặc link chia sẻ Google Drive ở chế độ Bất kỳ ai có link). Tối đa 12 ảnh.">${esc(x.NOI_DUNG)}</textarea></label>

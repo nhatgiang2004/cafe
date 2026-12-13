@@ -6,9 +6,11 @@ Thư mục này là trang khách mở khi quét mã QR trên bàn. Trang chạy 
 
 1. Tạo tài khoản tại https://github.com (nếu chưa có).
 2. Bấm **New repository** → đặt tên, ví dụ `goi-mon` → chọn **Public** → **Create repository**.
-3. Trong repository vừa tạo, bấm **Add file → Upload files**, kéo thả 3 file `index.html`, `config.js` và `phien-ban.json` → **Commit changes**.
+3. Trong repository vừa tạo, bấm **Add file → Upload files**, kéo thả 4 file `goimon.html`, `index.html`, `config.js` và `phien-ban.json` → **Commit changes**.
 4. Vào **Settings → Pages** → mục *Branch* chọn `main` và `/ (root)` → **Save**.
-5. Đợi khoảng 1–2 phút. Link trang sẽ có dạng `https://<tên-tài-khoản>.github.io/goi-mon/`.
+5. Đợi khoảng 1–2 phút. Link trang gọi món sẽ có dạng `https://<tên-tài-khoản>.github.io/goi-mon/goimon.html`.
+
+> Trang gọi món là file **`goimon.html`**. File `index.html` chỉ tự chuyển sang `goimon.html` (giữ nguyên mã bàn trong link), nên link không có `goimon.html` và các mã QR in trước đây vẫn dùng được.
 
 ## Nối với ứng dụng
 
@@ -27,4 +29,4 @@ Mở link sau trong **cửa sổ ẩn danh** (thay bằng link /exec của bạn
 
 ## Cập nhật trang
 
-Khi có bản mới: thay `index.html` **và** `phien-ban.json` (giữ nguyên `config.js`). Khách đang mở trang sẽ thấy thanh "Trang gọi món đã có bản mới – Tải lại"; ứng dụng của chủ quán báo đỏ nếu trang trên GitHub chưa được cập nhật.
+Khi có bản mới: thay `goimon.html`, `index.html` **và** `phien-ban.json` (giữ nguyên `config.js`). Khách đang mở trang sẽ thấy thanh "Trang gọi món đã có bản mới – Tải lại"; ứng dụng của chủ quán báo đỏ nếu trang trên GitHub chưa được cập nhật.
