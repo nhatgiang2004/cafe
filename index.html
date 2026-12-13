@@ -477,14 +477,18 @@ main{padding:18px;max-width:1400px;margin:0 auto}
 @keyframes vienDo{0%,100%{box-shadow:0 0 0 3px rgba(184,58,46,.6),var(--bong)}50%{box-shadow:0 0 0 7px rgba(184,58,46,.15),var(--bong)}}
 /* In mã QR gọi món */
 .qr-luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;max-height:55vh;overflow-y:auto;padding:2px}
-.qr-the{border:1px solid var(--vien);border-radius:14px;padding:12px;text-align:center;background:#fff}
+.qr-the{position:relative;border:1px solid var(--vien);border-radius:14px;padding:12px;text-align:center;background:#fff}
+/* Logo quán ở góc trên bên trái của thẻ mã QR */
+.qr-the img.qr-logo{position:absolute;top:8px;left:8px;width:34px;height:34px;max-width:none;aspect-ratio:auto;margin:0;object-fit:contain;border-radius:8px}
 .qr-the img{width:100%;max-width:160px;aspect-ratio:1;display:block;margin:6px auto}
 .qr-the b{display:block;font-size:18px}
 .qr-the small{color:var(--mo);font-size:12px;display:block}
 .qr-in{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm}
 .qr-in .qr-the{border:1.5px dashed #999;break-inside:avoid;padding:6mm 4mm}
 .qr-in .qr-the img{max-width:45mm}
-.qr-in .ten-q{font-size:13px;font-weight:600}
+.qr-in .ten-q{font-size:13px;font-weight:600;min-height:12mm;display:flex;align-items:center;gap:3mm;text-align:left;line-height:1.25}
+.qr-in .ten-q:not(:has(.qr-logo)){justify-content:center;text-align:center}
+.qr-in .qr-the img.qr-logo{position:static;flex:none;width:12mm;height:12mm;border-radius:2mm}
 .qr-in .moi{font-size:12px;margin-top:2mm}
 /* Đang gọi món: thông báo chuyển sang bên trái để không che giỏ hàng và nút Gửi món / Thanh toán */
 @media (min-width:901px){body[data-view="order"] #tb-pc{right:auto;left:16px}}
@@ -3196,6 +3200,11 @@ function qtFormNhieuBan(){
 
 /* ---------- Mã QR gọi món tại bàn ---------- */
 const anhQR = link => 'https:' + '\/\/api.qrserver.com/v1/create-qr-code/?size=360x360&margin=10&ecc=M&data=' + encodeURIComponent(link);
+/** Logo quán (Quản trị → Thông tin quán → Link ảnh logo) đặt ở góc trên bên trái thẻ mã QR; link hỏng thì ẩn */
+function logoQR(){
+  const l = String(((S.dm && S.dm.thongTinQuan) || {}).LOGO || '').trim();
+  return l ? `<img class="qr-logo" src="${esc(l)}" alt="" onerror="this.remove()">` : '';
+}
 async function qtQRBan(){
   await chay(async () => { S.qr = await api('qtLayQRBan', cnBanHienTai()); veQR(); });
 }
@@ -3203,7 +3212,7 @@ function veQR(){
   const d = S.qr;
   moModal(`<h3>Mã QR gọi món · ${esc(tenCN(cnBanHienTai()))}</h3>
     <p class="muted" style="margin-top:-6px">Mỗi bàn một mã riêng. Khách quét bằng camera điện thoại → mở trang gọi món trên GitHub Pages. Chế độ: <b>${esc(d.cheDo)}</b>.</p>
-    ${d.ban.length ? `<div class="qr-luoi">${d.ban.map(b => `<div class="qr-the"><b>${esc(b.TEN_BAN)}</b><small>${esc(b.KHU_VUC)}</small>
+    ${d.ban.length ? `<div class="qr-luoi">${d.ban.map(b => `<div class="qr-the">${logoQR()}<b>${esc(b.TEN_BAN)}</b><small>${esc(b.KHU_VUC)}</small>
       <img src="${esc(anhQR(b.LINK))}" alt="Mã QR ${esc(b.TEN_BAN)}" loading="lazy">
       <button class="link" data-act="qrChep" data-id="${esc(b.MA_BAN)}">Sao chép link</button></div>`).join('')}</div>` : '<p class="trong-rong">Chi nhánh chưa có bàn.</p>'}
     <div class="modal-actions">${S.qt.dl.laChuQuan ? '<button class="btn do" data-act="qrDoiKhoa" style="margin-right:auto">Đổi mã (hủy mã cũ)</button>' : ''}
@@ -3216,7 +3225,7 @@ async function qrDoiKhoa(){
 function qrIn(){
   const d = S.qr, pa = $('#print-area');
   pa.className = 'a4';
-  pa.innerHTML = `<div class="qr-in">${d.ban.map(b => `<div class="qr-the"><div class="ten-q">${esc(d.tenQuan || '')}</div><b>${esc(b.TEN_BAN)}</b>
+  pa.innerHTML = `<div class="qr-in">${d.ban.map(b => `<div class="qr-the"><div class="ten-q">${logoQR()}<span>${esc(d.tenQuan || '')}</span></div><b>${esc(b.TEN_BAN)}</b>
     <img src="${esc(anhQR(b.LINK))}" alt=""><div class="moi">📱 Quét mã để xem thực đơn &amp; gọi món</div></div>`).join('')}</div>`;
   const st = document.createElement('style'); st.textContent = '@page{size:A4;margin:10mm}'; document.head.appendChild(st);
   const anh = Array.from(pa.querySelectorAll('img'));
