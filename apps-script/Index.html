@@ -1171,7 +1171,7 @@ function dangXuat(){
 /* ======================= TÀI KHOẢN CỦA TÔI ======================= */
 function menuTK(){
   const p = S.phien;
-  goi('layLinkUngDung').then(u => {
+  (CAU_HINH && CAU_HINH.NHUNG && URL_APP ? Promise.resolve(URL_APP) : goi('layLinkUngDung')).then(u => {
     const i = $('#tk-link'), a = $('#tk-mo'); if (!i) return;
     i.value = u || 'Không lấy được link (hãy mở Triển khai → Quản lý các bản triển khai để xem link /exec)';
     if (u && a) a.href = u; else if (a) a.remove();

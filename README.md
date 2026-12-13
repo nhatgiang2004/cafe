@@ -10,7 +10,7 @@ Thư mục này là trang khách mở khi quét mã QR trên bàn. Trang chạy 
 4. Vào **Settings → Pages** → mục *Branch* chọn `main` và `/ (root)` → **Save**.
 5. Đợi khoảng 1–2 phút. Link trang gọi món sẽ có dạng `https://<tên-tài-khoản>.github.io/goi-mon/goimon.html`.
 
-> Trang gọi món là file **`goimon.html`**. File `index.html` chỉ tự chuyển sang `goimon.html` (giữ nguyên mã bàn trong link), nên link không có `goimon.html` và các mã QR in trước đây vẫn dùng được.
+> Trang gọi món là file **`goimon.html`**. File `index.html` là **trang chính của ứng dụng quản lý** (mở link `/exec` trong `config.js` toàn màn hình); link có mã bàn `?b=…` (mã QR in trước đây) được tự chuyển sang `goimon.html`.
 
 ## Nối với ứng dụng
 

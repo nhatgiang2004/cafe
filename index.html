@@ -2,21 +2,55 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
-<title>Gọi món tại bàn</title>
-<script>
-  /* Trang gọi món đã đổi tên thành goimon.html.
-     Chuyển tiếp ngay, giữ nguyên mã bàn (?b=…&k=…) để các mã QR in trước đây vẫn dùng được. */
-  location.replace('goimon.html' + location.search + location.hash);
-</script>
+<title>Quản lý quán cafe</title>
 <style>
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#FAF6F0;color:#2B2118;text-align:center;padding:24px}
+  html,body{margin:0;height:100%;background:#FAF6F0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2B2118}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:transparent}
+  #cho{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;font-size:15px}
+  .xoay{width:34px;height:34px;border:3px solid #E6D9C8;border-top-color:#8B5A2B;border-radius:50%;animation:x 1s linear infinite}
+  @keyframes x{to{transform:rotate(360deg)}}
   a{color:#8B5A2B;font-weight:600}
+  .an{display:none}
 </style>
 </head>
 <body>
-  <p>Đang mở trang gọi món…<br><br><a id="tiep" href="goimon.html">Bấm vào đây nếu trang không tự mở</a></p>
-  <script>document.getElementById('tiep').href = 'goimon.html' + location.search + location.hash;</script>
+<!-- Trang chính của ứng dụng (GitHub Pages):
+     - Link có mã bàn (?b=…&k=…, mã QR in theo link cũ) → chuyển sang trang gọi món của khách goimon.html.
+     - Còn lại → mở ứng dụng quản lý (Apps Script, link /exec trong config.js) toàn màn hình. -->
+<div id="cho">
+  <div class="xoay"></div>
+  <div>Đang mở ứng dụng…</div>
+  <div id="cham" class="an">Mở lâu? <a id="truc-tiep" href="#" target="_top">Mở ứng dụng trực tiếp</a></div>
+</div>
+<script src="config.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  if (q.get('b')) { location.replace('goimon.html' + location.search + location.hash); return; }
+
+  var api = String((window.GOI_MON_CAU_HINH || {}).API_URL || '').trim();
+  var cho = document.getElementById('cho');
+  if (!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(api)) {
+    cho.innerHTML = '<div><b>Chưa cấu hình link ứng dụng.</b><br>Mở file <b>config.js</b> trên GitHub và dán link <b>/exec</b> của Apps Script vào API_URL.</div>';
+    return;
+  }
+
+  var goc = location.origin + location.pathname;          /* link của trang này, để các menu quay lại đúng trang */
+  var v = (q.get('v') || '').replace(/[^a-z]/g, '').slice(0, 12);
+  var src = api + '?tu=' + encodeURIComponent(goc) + (v ? '&v=' + v : '');
+  document.getElementById('truc-tiep').href = api + (v ? '?v=' + v : '');
+
+  var f = document.createElement('iframe');
+  f.id = 'app';
+  f.title = 'Quản lý quán cafe';
+  f.allow = 'autoplay; clipboard-read; clipboard-write; fullscreen; screen-wake-lock';
+  f.src = src;
+  f.onload = function () { cho.style.display = 'none'; };
+  document.body.appendChild(f);
+  setTimeout(function () { document.getElementById('cham').className = ''; }, 15000);
+})();
+</script>
 </body>
 </html>
