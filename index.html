@@ -3809,7 +3809,7 @@ setInterval(() => {
   };
   if (CAU_HINH) kiemPhienBan(CAU_HINH);
   else (GH ? goi('layCauHinhTrang', URL_APP, MENU_MO).catch(() => goi('layThongTinCongKhai')) : goi('layThongTinCongKhai')).then(kiemPhienBan).catch(e => {
-    $('#l-loi').textContent = 'Không kết nối được máy chủ: ' + loiGon(e) + '. Kiểm tra đã dán đủ file Code.gs, QuanTri.gs và triển khai Phiên bản mới.';
+    $('#l-loi').textContent = GH ? loiGon(e) : 'Không kết nối được máy chủ: ' + loiGon(e) + '. Kiểm tra đã dán đủ file Code.gs, QuanTri.gs và triển khai Phiên bản mới.';
   });
   $('#l-nho').checked = docLS('cafe_nho') === '1';
   const ten = docLS('cafe_tendn'); if (ten) $('#l-tk').value = ten;
