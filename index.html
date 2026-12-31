@@ -747,6 +747,19 @@ main{padding:18px;max-width:1400px;margin:0 auto}
   .toolbar h2{font-size:21px}
   .ban-luoi{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* ---------- Rê chuột: biểu tượng, menu, nút, thẻ bàn, món phóng to nhẹ (chỉ máy có chuột; tắt khi máy bật "giảm chuyển động") ---------- */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  header nav{padding-block:4px;margin-block:-4px}
+  header nav a,header nav button,.chuong-btn,.user-btn,header .out,.pw-eye,
+  .btn,.chip,.the,.ban,.ban-chip,.sp,.td-card,.cn-item,.sk,.qr-the{transition:transform .2s cubic-bezier(.2,.8,.3,1.25),box-shadow .2s,background-color .2s,border-color .2s}
+  header nav a:hover,header nav button:hover,.chuong-btn:hover,.user-btn:hover,header .out:hover{transform:scale(1.08)}
+  .pw-eye:hover{transform:scale(1.12)}
+  .btn:not(:disabled):hover,.chip:hover{transform:scale(1.05)}
+  .the:hover,.ban:not(.dis):hover,.ban-chip:hover,.td-card:hover,.cn-item:hover,.sk:hover,.qr-the:hover{transform:scale(1.03);box-shadow:0 4px 8px rgba(60,40,20,.08),0 12px 28px rgba(60,40,20,.14);position:relative;z-index:2}
+  .sp:hover{transform:scale(1.05);box-shadow:0 4px 8px rgba(60,40,20,.08),0 12px 28px rgba(60,40,20,.14);z-index:2}
+  .btn:not(:disabled):active,.chip:active,.the:active,.ban:active,.sp:active{transform:scale(.97);transition-duration:.08s}
+}
 </style>
 </head>
 <body>
